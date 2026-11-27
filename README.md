@@ -1,174 +1,98 @@
 # VisionForensics-X
 
-> **Look beyond the pixels.** An image-only digital forensics platform that tells you whether a photograph is **real**, **fully AI-generated**, or **partially edited/inpainted**—and shows *exactly where* and *why*.
+> **Cross-Generator Detection of AI-Generated and AI-Edited Images Using Spatial-Frequency Feature Fusion**
+
+VisionForensics-X is an explainable, uncertainty-aware image forensics platform that detects **authentic camera photographs**, **fully AI-generated images**, and **localized AI edits (inpainting / splicing)** by fusing **Spatial RGB**, **Multi-Scale SRM Noise**, **Dual Frequency (2D FFT + 8×8 Block DCT)**, and **VLM Semantic Physics** representations.
 
 ---
 
-## Part 1 — Plain-English Guide (No Technical Background Needed)
+## Part 1 — Plain-English Overview (For Everyone)
 
-### What Is VisionForensics-X?
-Modern AI tools (like Midjourney, Flux, DALL-E 3, and Stable Diffusion) can create hyper-realistic images or silently edit a single object inside a real photo. To the human eye, they look authentic.
+### What Does VisionForensics-X Do?
+Modern AI image generators (Midjourney, Flux, DALL-E 3, Stable Diffusion) and AI editing tools (Generative Fill, object removal) can make synthetic photos look completely real to the naked eye.
 
-**VisionForensics-X** acts like a digital microscope for still images (`JPG`, `PNG`, `WEBP`). You upload a photo, and within seconds it gives you:
-1. **A Clear Verdict**: *Authentic Photograph*, *AI-Generated*, *AI-Edited / Manipulated*, or *Uncertain / Borderline*.
-2. **A Visual Heatmap**: Highlights the exact region of the image that looks suspicious or edited.
-3. **Plain-English Evidence**: Explains what clues were found (camera lens data, unnatural smoothness, hidden frequency patterns, or lighting inconsistencies).
-4. **A Downloadable Report**: Export a clean PDF dossier or JSON record with one click.
-
-### Who Is It For?
-- **Journalists & Fact-Checkers** verifying breaking-news photos before publishing.
-- **Investigators & Legal Teams** checking if an image was tampered with or spliced.
-- **Everyday Users & Creators** wanting to know if an image online is genuine photography or synthetic AI art.
-
-### How It Works (Step-by-Step)
+VisionForensics-X acts like a digital darkroom microscope:
+1. **Upload 1 Photo (or a Batch of up to 6)**: Drop any `JPG`, `PNG`, or `WEBP` image.
+2. **Interactive Split-Curtain Inspection**: Drag the vertical divider left and right across your image to compare the original photo against 4 forensic evidence maps (**Suspicious Heatmap**, **2D FFT Grid Scan**, **8×8 Block DCT**, and **Error Level Analysis**).
+3. **Clear Verdict + Reliability Check**: Tells you whether the photo is *Authentic*, *AI-Generated*, *Edited/Inpainted*, or *Uncertain (Low Quality/Compressed)*—and explains *why* in plain language.
+4. **Live Robustness Stress-Test**: With one click, test how well the verdict holds up if the image is compressed like WhatsApp (`JPEG Q=45`), resized (`0.5×`), or injected with sensor noise.
 
 ```mermaid
 flowchart LR
-    A["1. Upload Still Image<br/>(JPG, PNG, WEBP)"] --> B["2. Check Camera Clues<br/>(EXIF & File Headers)"]
-    B --> C["3. Inspect Hidden Patterns<br/>(Frequency & Compression)"]
-    C --> D["4. AI Visual Review<br/>(Lighting & Physics Check)"]
-    D --> E["5. Verdict + Heatmap<br/>+ PDF/JSON Report"]
+    U["Upload Photo<br/>(Single or Batch)"] --> S["Spatial + Noise Check<br/>(Textures, Edges, ELA)"]
+    U --> F["Frequency Check<br/>(2D FFT + 8x8 DCT)"]
+    U --> V["Semantic Check<br/>(Lighting & Shadows)"]
+    S & F & V --> G["Adaptive Gate Fusion<br/>(Weighs Best Clues)"]
+    G --> R["Interactive Curtain Map<br/>+ PDF/JSON Forensic Report"]
 ```
-
-### Understanding the 4 Visual Lenses
-When you inspect an image in the workbench, you can switch between four different views:
-
-| Lens | What It Shows in Plain English |
-|---|---|
-| **Original RGB** | Your uploaded photo exactly as it looks to the human eye. |
-| **Grad-CAM / Noise Heatmap** | Warm glowing areas (orange/yellow) mark pixels that behave differently from the rest of the photo—great for spotting pasted objects or AI-inpainted regions. |
-| **2D FFT Spectrum** | A mathematical "fingerprint" of repeating patterns. Real cameras produce organic, random grain; AI generators often leave faint grid dots or star-like spikes. |
-| **ELA (Error Level Analysis)** | Resaves the image to see which parts compress differently. If someone pasted an object from another image, that patch lights up brighter than its surroundings. |
 
 ---
 
-## Part 2 — Technical Architecture & Engineering Deep-Dive
+## Part 2 — Research Architecture & Methodology (MCA Synoptic Alignment)
 
-### System Architecture
-
-VisionForensics-X fuses **deterministic signal-processing forensics** with **multimodal Vision-Language Model (VLM) reasoning** inside a lightweight FastAPI + Vanilla JS application.
+### 5-Layer System Architecture
 
 ```mermaid
 flowchart TB
-    subgraph Client["Client Layer (Vanilla HTML/CSS/JS)"]
-        UI["Forensic Workbench UI"]
-        CANVAS["4-Layer Interactive Inspector & Bounding Boxes"]
-        HIST["Account History Store (Mini)"]
+    subgraph L1["Client Layer"]
+        WEB["Bespoke Darkroom Workbench<br/>Split-Curtain Viewer & Batch Upload"]
+        LAB["Robustness & Cross-Generator Research Lab<br/>Ablation & Perturbation Tables"]
+        REP["Printable PDF & JSON Report Viewer"]
     end
 
-    subgraph API["Application Layer (FastAPI)"]
-        EP_UP["POST /api/analyze"]
-        EP_SMP["POST /api/analyze-sample/{id}"]
-        EP_ACC["GET / DELETE /api/account/{account}/history"]
-        EP_ST["GET /api/status"]
+    subgraph L2["Application Layer (FastAPI / Vercel Serverless)"]
+        API_AN["POST /api/analyze & /api/analyze-batch"]
+        API_ROB["POST /api/robustness"]
+        API_BEN["GET /api/benchmark"]
+        API_ACC["GET / DELETE /api/account/{id}/history"]
     end
 
-    subgraph Core["Inference Layer (forensics.py)"]
-        META["Metadata & Container Audit<br/>EXIF Optics + C2PA / AI Signatures"]
-        FREQ["Frequency Branch<br/>Hanning-Windowed 2D FFT + Azimuthal Profile"]
-        SPATIAL["Spatial & Tamper Branch<br/>Q=90 ELA + High-Pass SRM Noise Residuals"]
-        VLM["VLM Semantic Branch<br/>Groq -> OpenRouter (:free) -> OpenAI Fallback"]
-        FUSE["Feature Fusion & Uncertainty Calibration Engine"]
+    subgraph L3["Inference Layer (forensics.py)"]
+        PRE["Stage 2: Preprocessing & Provenance<br/>Resize, Normalize, EXIF Optics & C2PA Audit"]
+        SPA["Stage 3: Spatial & Multi-Scale SRM Branch<br/>Fine/Mid Gaussian Noise Residuals + Q=90 ELA"]
+        FRQ["Stage 4: Dual Frequency Branch<br/>Hanning 2D FFT + Vectorized 8x8 2D DCT-II"]
+        VLM["Semantic Physics Branch<br/>Groq -> OpenRouter (:free) -> OpenAI Fallback"]
+        FUS["Stage 5: Adaptive Forensic Evidence Selection<br/>Dynamic Gate Weights (α_spatial, α_freq, α_noise, α_sem)"]
+        DEC["Stages 6 & 7: 5-Head Decision & Localization<br/>Authenticity · Manipulation · Attribution · Uncertainty · Heatmap"]
     end
 
-    UI --> EP_UP & EP_SMP & EP_ACC & EP_ST
-    EP_UP & EP_SMP --> META & FREQ & SPATIAL
-    META & FREQ & SPATIAL --> VLM
-    META & FREQ & SPATIAL & VLM --> FUSE
-    FUSE --> CANVAS & HIST
+    subgraph L4["Evaluation & Persistence Layer (evaluation.py)"]
+        STORE["Case Archive Store (data/accounts/mini.json + /tmp)"]
+        SUITE["Stage 8: Cross-Generator & Ablation Suite<br/>Seen vs. Held-Out Unseen Generators (Flux.1, DALL-E 3)"]
+    end
+
+    L1 --> L2 --> L3 --> L4
 ```
 
-### Multi-Provider VLM Routing Cascade
+### Core Research Contributions Implemented
 
-The VLM branch dynamically reloads `.env` on every request and cascades through free-tier multimodal providers before falling back to local signal forensics:
-
-```mermaid
-sequenceDiagram
-    participant App as FastAPI Pipeline
-    participant Groq as Groq API (Primary)
-    participant OR as OpenRouter API (Secondary :free)
-    participant OAI as OpenAI API (Fallback)
-    participant Local as Local Signal Core
-
-    App->>Groq: 1. qwen/qwen3.8-27b (384px Vision + Signal Telemetry)
-    alt Groq Vision 200 OK
-        Groq-->>App: JSON Semantic Audit
-    else Rate-Limited / Unavailable
-        App->>OR: 2. nvidia/nemotron-3.5-super-vl:free -> openrouter/free
-        alt OpenRouter 200 OK
-            OR-->>App: JSON Semantic Audit
-        else Unavailable
-            App->>Groq: 3. openai/gpt-oss-120b (Telemetry Reasoning)
-            alt Reasoning OK
-                Groq-->>App: JSON Telemetry Audit
-            else OPENAI_API_KEY set
-                App->>OAI: 4. gpt-4o-mini Vision
-            else All VLM Unreachable
-                App->>Local: 5. Pure 2D FFT + ELA + SRM Fusion
-            end
-        end
-    end
-```
-
-### How Each Forensic Branch Works
-
-1. **Preprocessing & Container Audit (`extract_metadata_forensics`)**
-   - Extracts EXIF tags (`Make`, `Model`, `ExposureTime`, `FNumber`, `ISOSpeedRatings`, `FocalLength`) and PNG info chunks.
-   - Scans headers for known generator/provenance markers (`Midjourney`, `Stable Diffusion`, `ComfyUI`, `Flux`, `DALL-E`, `C2PA`, `SynthID`).
-2. **2D Frequency Branch (`analyze_frequency_branch`)**
-   - Converts luminance to float32, applies a 2D Hanning window to suppress border spectral leakage, and computes `np.fft.fftshift(np.fft.fft2(...))`.
-   - Measures mid-to-high-frequency periodic spike Z-scores (`spike_z`) and azimuthal radial energy roll-off (`hf_mid_ratio`), rendering a spectral colormap + 31-bin radial profile.
-3. **Spatial & Localization Branch (`analyze_spatial_and_localization`)**
-   - Computes **Error Level Analysis (ELA)** against a `Q=90` JPEG re-encode.
-   - Extracts **high-pass noise residuals** via Gaussian blur subtraction and evaluates 16×16 block variance + median absolute deviation (MAD).
-   - Blends normalized spatial anomalies into a thermal Grad-CAM style heatmap overlay and extracts top suspicious bounding boxes (`[x_pct, y_pct, w_pct, h_pct]`).
-4. **Feature Fusion & Uncertainty Calibration (`analyze_image_pipeline`)**
-   - Combines VLM semantic probabilities with spatial, frequency, and metadata scores.
-   - Flags elevated uncertainty on low-resolution (`< 380px`) or heavily recompressed inputs so compressed social-media forwards are not misclassified with false certainty.
-
-### Tech Stack
-
-- **Backend**: Python, FastAPI, Uvicorn, HTTPX (async API client), Python-Dotenv
-- **Image & Signal Processing**: Pillow (PIL), NumPy (2D FFT, MAD, radial spectrum binning)
-- **Frontend**: Vanilla HTML5, Modern CSS3 (`<dialog closedby="any">`, `@starting-style`, `accent-color` with `@supports not` fallbacks), Vanilla ES6+ JavaScript, SVG radial charts
-- **Deployment**: Vercel Serverless Python (`api/index.py` + `vercel.json`)
+1. **Generator-Independent Spatial-Frequency Representation (`Objective 1`, `Stages 3–4`)**:
+   - **Spatial & Noise Branch**: Combines RGB channel correlation, `Q=90` Error Level Analysis (ELA), and multi-scale high-pass SRM-style residuals ($r=1.1, r=2.6$) with 16×16 patch median absolute deviation (MAD) localization.
+   - **Dual Frequency Branch**: Computes both a **2D Hanning-windowed FFT** (detecting off-center upsampling grid spikes via `spike_z`) and an orthonormal **8×8 Block 2D DCT-II** ($C \cdot B \cdot C^T$, measuring low/mid/high AC band decay and block kurtosis).
+2. **Adaptive Forensic Evidence Selection (`Objective 2`, `Stage 5`)**:
+   - Dynamically computes input-conditioned gate weights ($\alpha_{\text{spatial}}, \alpha_{\text{frequency}}, \alpha_{\text{noise}}, \alpha_{\text{semantic}}$) and compares the **Proposed Adaptive Score** directly against a **Conventional Fixed-Weight Fusion Baseline** on every image and across the ablation table.
+3. **Multi-Scale Manipulation Localization (`Objective 3`, `Stages 6–7`)**:
+   - Distinguishes global synthetic generation from localized edits (object splicing, generative fill) and overlays dashed region bounding boxes + interactive split-curtain heatmaps.
+4. **Controlled Robustness & Cross-Generator Evaluation (`Objective 4`, `Stage 8`)**:
+   - **Robustness Stress-Tester (`/api/robustness`)**: Perturbs any image across `JPEG Q=75`, `JPEG Q=45`, `0.5× Downscale`, and `Gaussian Noise (σ=8)` to quantify score drift and consistency.
+   - **Cross-Generator Benchmark (`/api/benchmark`)**: Evaluates **Same-Generator**, **Held-Out Unseen Generator Families** (`Flux.1-Dev`, `DALL-E 3`, `Fujifilm X-T5`), and **Localized Manipulation** protocols across 4 ablation models.
+5. **Uncertainty-Aware Forensic Reporting (`Objective 5`, `Stage 9`)**:
+   - Computes Shannon predictive entropy + degradation heuristics to flag low-reliability social-media re-encodes instead of making overconfident claims.
 
 ---
 
-## Local Development Setup
+## Running Locally & Deploying on Vercel Free
 
+### Local Setup
 ```bash
-# 1. Clone the repository
-git clone https://github.com/SairajMN/VisionForensics-X.git
-cd VisionForensics-X
-
-# 2. Create virtual environment & install dependencies
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-
-# 3. Configure API keys (optional — local signal core works offline)
-cp .env.example .env
-# Add GROQ_API_KEY, OPENROUTER_API_KEY, and/or OPENAI_API_KEY in .env
-
-# 4. Run the 10-image verification suite
+cp .env.example .env   # Add GROQ_API_KEY and/or OPENROUTER_API_KEY (optional)
 .venv/bin/python test_forensics.py
-
-# 5. Start the web server
 .venv/bin/uvicorn app:app --reload --port 8000
 ```
 
-Open **http://127.0.0.1:8000** in your browser.
-
----
-
-## Deploying to Vercel (via GitHub)
-
-This repository is pre-configured for one-click Vercel deployment via [vercel.json](vercel.json) and [api/index.py](api/index.py):
-
-1. Push this repository to GitHub.
-2. In the **Vercel Dashboard**, click **Add New → Project** and import `VisionForensics-X`.
-3. Under **Environment Variables**, add any of:
-   - `GROQ_API_KEY`
-   - `OPENROUTER_API_KEY`
-   - `OPENAI_API_KEY`
-4. Click **Deploy**. Vercel automatically installs `requirements.txt`, routes all requests through `api/index.py`, serves the 10 calibrated sample images from `samples/`, and serves the pre-loaded `Mini` account history from `data/accounts/mini.json` (with `/tmp` write fallback for new uploads in serverless invocations).
+### Vercel Hobby (Free Tier) Compatibility
+- **Lightweight Pure NumPy + Pillow Math (~45 MB)**: Fits well inside Vercel's 250 MB serverless limit without heavy GPU binaries.
+- **4.5 MB Payload Guard**: Browser automatically extracts raw header hints and compresses >3.6 MB camera files client-side before upload so Vercel never rejects mobile photos with `413 Payload Too Large`.
+- **Time-Boxed VLM Cascade + `/tmp` Persistence**: Configured via [vercel.json](vercel.json) (`maxDuration: 30`) and [api/index.py](api/index.py).

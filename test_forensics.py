@@ -1,11 +1,13 @@
 import asyncio
 from pathlib import Path
 
+from evaluation import run_cross_generator_benchmark
 from forensics import (
     analyze_image_pipeline,
     clear_account_history,
     ensure_sample_images,
     load_account_history,
+    run_robustness_suite,
     save_to_account_history,
 )
 
@@ -18,27 +20,37 @@ async def main():
 
     clear_account_history(base_dir, account="mini")
 
+    # Populate Mini account with all 10 cases including 5 visual layers (Original, Heatmap, FFT, DCT, ELA) & Adaptive Fusion
     results = {}
-    # Run in reverse so #01 ends up at the top of Mini's history list
     for item in reversed(manifest):
         raw = (samples_dir / item["id"]).read_bytes()
-        rep = await analyze_image_pipeline(raw, filename=item["id"])
+        rep = await analyze_image_pipeline(raw, filename=item["id"], skip_vlm=True, include_visuals=True)
         save_to_account_history(base_dir, rep, account="mini")
         results[item["id"]] = rep
-        assert "visual_layers" in rep and len(rep["visual_layers"]) == 4
-        assert 0.0 <= rep["synthetic_probability"] <= 100.0
+        assert len(rep["visual_layers"]) == 5, "Expected 5 visual layers (original, heatmap, fft, dct, ela)"
+        assert "fusion_comparison" in rep and "gate_weights" in rep["fusion_comparison"]
 
     for item in manifest:
         rep = results[item["id"]]
-        vlm_tag = rep["branch_scores"]["vlm_provider"]
+        fc = rep["fusion_comparison"]
         print(
-            f"[OK] {item['title']:<28} | verdict={rep['verdict']:<24} | "
-            f"synth={rep['synthetic_probability']:>5.1f}% | vlm={vlm_tag}"
+            f"[OK] {item['title']:<28} | {rep['verdict']:<24} | "
+            f"Adaptive={fc['adaptive_score']:>5.1f}% (Fixed={fc['fixed_baseline_score']:>5.1f}%)"
         )
 
+    # Verify Robustness Suite (Objective 4)
+    rob = await run_robustness_suite((samples_dir / "ai_diffusion_synth.png").read_bytes(), "ai_diffusion_synth.png")
+    assert len(rob["conditions"]) == 5
+    print(f"\n[ROBUSTNESS] Stability={rob['stability_score']}% | Mean Drift=±{rob['mean_abs_drift']}% | Consistency={rob['consistency_rate']}%")
+
+    # Verify Cross-Generator & Ablation Benchmark (Objective 1, 2 & Stage 8)
+    bench = await run_cross_generator_benchmark(samples_dir, force_refresh=True)
+    proposed = next(m for m in bench["ablation_table"] if m["role"] == "Proposed Framework")
+    print(f"[BENCHMARK] Proposed Adaptive Fusion Accuracy={proposed['accuracy']}% | F1={proposed['f1']}% | FPR={proposed['fpr']}%")
+
     saved = load_account_history(base_dir, account="mini")
-    assert len(saved) == 10, f"Expected 10 reports saved in Mini account, got {len(saved)}"
-    print(f"\n[SAVED] {len(saved)} forensic reports persisted to Mini account (data/accounts/mini.json)")
+    assert len(saved) == 10
+    print(f"[SAVED] {len(saved)} updated 5-layer forensic dossiers saved to Mini account.")
 
 
 if __name__ == "__main__":
