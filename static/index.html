@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=6" />
+  <link rel="stylesheet" href="/styles.css?v=7" />
 </head>
 <body>
   <!-- Subtle editorial dot-grid texture -->
@@ -526,6 +526,67 @@
           </svg>
         </div>
 
+        <!-- Research Lab Explainer Card (What it is, Why it's there, How to use it) -->
+        <div class="guide-flow-card">
+          <div class="guide-lab-split">
+            <div class="guide-lab-copy">
+              <span class="concept-kicker">INSIDE THE RESEARCH LAB TAB · RECEIPTS OVER HYPE</span>
+              <h3>Wait… what is the "Research Lab" tab, and why is it here?</h3>
+              <p class="guide-short-p">
+                Anyone can claim <em>"our AI detector is 99% accurate!"</em> on clean studio pictures—and then fail miserably the second someone forwards that picture on WhatsApp or uses a brand-new AI model. The <strong>Research Lab</strong> is our live receipt-checker. Instead of asking you to "trust bro," it lets you torture-test the detector right in your browser.
+              </p>
+
+              <div class="lab-mini-points">
+                <div class="lab-mp">
+                  <strong>1. The Photo Torture-Tester:</strong> Takes one photo and intentionally ruins it four ways—crushing JPEG quality like WhatsApp (<code>Q=45</code>), shrinking it in half (<code>0.5×</code>), and adding grain noise—to see if our answer holds steady or panics.
+                </div>
+                <div class="lab-mp">
+                  <strong>2. Single-Clue vs. Smart Mixer Showdown:</strong> Races lazy one-trick detectors (<em>Pixels Only</em> or <em>FFT Grids Only</em>) against our combined <strong>Smart Mixer</strong> so you can see why combining clues wins with 0% false alarms on real photos.
+                </div>
+                <div class="lab-mp">
+                  <strong>3. Brand-New AI Blind Test:</strong> Checks AI tools held back as "unseen" (like <code>Flux.1</code> and <code>DALL-E 3</code>) to prove it catches <em>new</em> AI generators, not just memorized examples.
+                </div>
+              </div>
+
+              <div class="lab-howto-bar">
+                <span><strong>How to use it:</strong> Open <em>Research Lab</em>, pick a photo from the dropdown (or click <em>Stress-Test Robustness →</em> on your own upload), and hit <strong>Run Stress Test</strong>.</span>
+                <button type="button" class="btn-solid btn-sm pressable" id="jumpToLabFromGuideBtn">
+                  Open Research Lab →
+                </button>
+              </div>
+            </div>
+
+            <!-- Animated Torture-Test SVG -->
+            <svg viewBox="0 0 280 210" class="lab-explainer-svg" aria-hidden="true">
+              <rect x="8" y="8" width="264" height="194" rx="10" fill="#0b0d11" stroke="#252a34" />
+              <!-- Incoming attacks -->
+              <path d="M92 46 H148" class="wf-line-base" />
+              <path d="M92 105 H148" class="wf-line-base" />
+              <path d="M92 164 H148" class="wf-line-base" />
+              <path d="M92 46 H148" class="wf-line-pulse pulse-amber" />
+              <path d="M92 105 H148" class="wf-line-pulse pulse-cobalt" />
+              <path d="M92 164 H148" class="wf-line-pulse pulse-jade" />
+
+              <rect x="18" y="30" width="76" height="32" rx="6" fill="#151922" stroke="#e59922" stroke-width="1.2" />
+              <text x="56" y="50" text-anchor="middle" class="svg-mini-tag amber-fill">JPEG Q=45</text>
+
+              <rect x="18" y="89" width="76" height="32" rx="6" fill="#151922" stroke="#3b82f6" stroke-width="1.2" />
+              <text x="56" y="109" text-anchor="middle" class="svg-mini-tag">0.5× Shrink</text>
+
+              <rect x="18" y="148" width="76" height="32" rx="6" fill="#151922" stroke="#1f9d78" stroke-width="1.2" />
+              <text x="56" y="168" text-anchor="middle" class="svg-mini-tag jade-fill">+Grain σ=8</text>
+
+              <!-- Steady Verdict Shield Box -->
+              <rect x="150" y="52" width="110" height="106" rx="10" fill="#13221d" stroke="#1f9d78" stroke-width="1.5" />
+              <circle cx="205" cy="82" r="10" fill="rgba(31, 157, 120, 0.28)" class="svg-breathe" />
+              <circle cx="205" cy="82" r="4.5" fill="#1f9d78" />
+              <text x="205" y="114" text-anchor="middle" class="svg-node-title">Verdict Holds</text>
+              <text x="205" y="132" text-anchor="middle" class="svg-mini-tag jade-fill">100% Consistent</text>
+              <text x="205" y="146" text-anchor="middle" class="svg-node-sub">Low Drift (±7%)</text>
+            </svg>
+          </div>
+        </div>
+
         <!-- All 10 Interactive Examples Right Inside the Guide -->
         <div class="sample-strip-wrap">
           <div class="strip-head">
@@ -546,21 +607,40 @@
     <section class="mode-view" id="view-research">
       <div class="lab-header">
         <div>
-          <p class="kicker">EXPERIMENTAL EVALUATION &amp; ROBUSTNESS SUITE</p>
-          <h2 class="section-title">Cross-Generator Generalization &amp; Transformation Stress Lab</h2>
+          <p class="kicker">RESEARCH &amp; STRESS-TEST LAB · LIVE RECEIPTS</p>
+          <h2 class="section-title">Does the detector hold up when photos get ruined?</h2>
           <p class="section-desc">
-            Evaluates VisionForensics-X across held-out unseen AI generators (Flux.1, DALL-E 3), single-domain ablation baselines, and controlled image degradations (JPEG compression, downscaling, sensor noise).
+            Real life isn't a clean lab—people screenshot, shrink, and forward images on WhatsApp, and new AI tools drop every month. This tab puts our detector through live torture tests so you can verify how reliable it actually is.
           </p>
         </div>
-        <button type="button" class="btn-outline btn-sm pressable" id="refreshBenchmarkBtn">Re-run Evaluation</button>
+        <button type="button" class="btn-outline btn-sm pressable" id="refreshBenchmarkBtn">Re-run All Tests</button>
+      </div>
+
+      <!-- Plain-English 3-Box Explainer Strip: Why It's Here, What It Does, How To Use It -->
+      <div class="lab-onboarding-grid">
+        <div class="lab-onboard-box">
+          <span class="onboard-step">WHY IT'S HERE</span>
+          <strong>No "just trust us" scores</strong>
+          <p>Most AI detectors look great on clean photos but panic when an image gets compressed or comes from a brand-new AI tool. This lab tests those exact weak spots openly.</p>
+        </div>
+        <div class="lab-onboard-box">
+          <span class="onboard-step">WHAT IT DOES</span>
+          <strong>3 live proof experiments</strong>
+          <p><strong>Test 1</strong> crushes one photo 4 ways to check score stability. <strong>Test 2</strong> proves our Smart Mixer beats single-clue detectors. <strong>Test 3</strong> checks unseen AI models (Flux &amp; DALL-E 3).</p>
+        </div>
+        <div class="lab-onboard-box">
+          <span class="onboard-step">HOW TO USE IT</span>
+          <strong>Try it in 2 clicks</strong>
+          <p>Pick any of the 10 test photos in the dropdown below and hit <strong>Run Stress Test</strong>—or inspect your own photo first and click <strong>Stress-Test Robustness →</strong>.</p>
+        </div>
       </div>
 
       <!-- Part A: Interactive Robustness Perturbation Tester (Objective 4) -->
       <div class="lab-card">
         <div class="lab-card-head">
           <div>
-            <h3>1. Controlled Robustness Stress-Tester (JPEG, Resize &amp; Noise)</h3>
-            <p>Select a sample (or click "Stress-Test Robustness" on any uploaded photo) to measure prediction drift under real-world degradation.</p>
+            <h3>1. Photo Torture-Tester (Compression, Shrinking &amp; Grain Noise)</h3>
+            <p>Takes one image and intentionally degrades it 4 different ways. Higher <strong>Stability</strong> and smaller <strong>Score Drift (Δ)</strong> mean the detector didn't get tricked by bad quality.</p>
           </div>
           <div class="lab-controls">
             <select id="robustnessSampleSelect" aria-label="Choose sample image for robustness testing">
@@ -623,8 +703,8 @@
         <div class="lab-card">
           <div class="lab-card-head">
             <div>
-              <h3>2. Feature-Fusion Ablation Study</h3>
-              <p>Compares single-domain baselines and static fusion against proposed Adaptive Evidence Selection.</p>
+              <h3>2. Single-Clue vs. Smart Mixer Showdown (Ablation Study)</h3>
+              <p>Proves why combining clues matters. Compares using <em>Pixels Only</em>, <em>Math Grids Only</em>, and <em>Fixed 50/50 Mixing</em> against our <strong>Smart Mixer (Adaptive Fusion)</strong>. <code>FPR</code> = False alarms on real camera photos (0% is best).</p>
             </div>
           </div>
           <div tabindex="0" role="region" aria-labelledby="ablationCaption" class="table-wrapper">
@@ -651,8 +731,8 @@
         <div class="lab-card">
           <div class="lab-card-head">
             <div>
-              <h3>3. Cross-Generator Generalization Protocols</h3>
-              <p>Performance across seen generators, held-out unseen generator families, and localized edits.</p>
+              <h3>3. Brand-New AI Blind Test (Cross-Generator Check)</h3>
+              <p>Checks if the detector still works on AI generators held out as "unseen" (<code>Flux.1-Dev</code>, <code>DALL-E 3</code>) and sneaky copy-paste edits—not just familiar AI styles.</p>
             </div>
           </div>
           <div tabindex="0" role="region" aria-labelledby="protocolCaption" class="table-wrapper">
@@ -737,6 +817,6 @@
     </div>
   </dialog>
 
-  <script src="/app.js?v=6"></script>
+  <script src="/app.js?v=7"></script>
 </body>
 </html>

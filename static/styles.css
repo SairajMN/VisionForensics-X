@@ -1745,7 +1745,113 @@ dialog::backdrop,
   grid-template-columns: 1.35fr 0.65fr;
   gap: 1.25rem;
   align-items: center;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.guide-lab-split {
+  display: grid;
+  grid-template-columns: 1.45fr 0.55fr;
+  gap: 1.35rem;
+  align-items: center;
+}
+
+.guide-lab-copy h3 {
+  font-family: var(--font-display);
+  font-size: 1.18rem;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+}
+
+.lab-mini-points {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-bottom: 1rem;
+}
+
+.lab-mp {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  background: var(--bg-obsidian);
+  border: 1px solid var(--border-hairline);
+  border-radius: 8px;
+  padding: 0.6rem 0.8rem;
+}
+
+.lab-mp strong {
+  color: var(--text-primary);
+}
+
+.lab-mp code {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--text-primary);
+}
+
+.lab-howto-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding-top: 0.5rem;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.lab-howto-bar strong {
+  color: var(--text-primary);
+}
+
+.lab-explainer-svg {
+  width: 100%;
+  max-width: 280px;
+  margin-inline: auto;
+  display: block;
+}
+
+.lab-onboarding-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.9rem;
+  margin-bottom: 1.15rem;
+}
+
+.lab-onboard-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+  border-radius: 11px;
+  padding: 1rem 1.1rem;
+}
+
+.onboard-step {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
+  letter-spacing: 0.12em;
+  color: #93c5fd;
+  margin-bottom: 0.3rem;
+  font-weight: 600;
+}
+
+.lab-onboard-box strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 0.96rem;
+  color: var(--text-primary);
+  margin-bottom: 0.3rem;
+}
+
+.lab-onboard-box p {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  line-height: 1.55;
+}
+
+.lab-onboard-box p strong {
+  display: inline;
+  font-family: var(--font-sans);
+  font-size: inherit;
 }
 
 .mixer-copy code {
@@ -1843,7 +1949,9 @@ dialog::backdrop,
   .forensic-layout,
   .lab-two-col,
   .guide-grid,
-  .guide-mixer-card {
+  .guide-mixer-card,
+  .guide-lab-split,
+  .lab-onboarding-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .rob-kpi-strip {

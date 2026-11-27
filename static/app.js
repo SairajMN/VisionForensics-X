@@ -863,6 +863,14 @@
     });
   }
 
+  const jumpLabBtn = document.getElementById("jumpToLabFromGuideBtn");
+  if (jumpLabBtn) {
+    jumpLabBtn.addEventListener("click", () => {
+      switchMode("research");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
   refreshEngineStatus();
   loadSamples();
   loadAccountHistory();
