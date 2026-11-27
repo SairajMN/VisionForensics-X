@@ -259,26 +259,36 @@
     }
   }
 
-  // --- Load 10 Calibrated Samples ---
+  // --- Load 10 Calibrated Samples (into Inspect + How It Works tabs) ---
   async function loadSamples() {
     try {
       const res = await fetch("/api/samples");
       const { samples } = await res.json();
-      samplesRow.innerHTML = "";
-      samples.forEach((s) => {
-        const card = document.createElement("button");
-        card.type = "button";
-        card.className = "sample-card pressable";
+      const guideRow = document.getElementById("guideSamplesRow");
+      const targets = [samplesRow, guideRow].filter(Boolean);
+      targets.forEach((t) => {
+        t.innerHTML = "";
+      });
+
+      samples.forEach((s, idx) => {
+        const numStr = String(idx + 1).padStart(2, "0");
         const cleanTitle = s.title.replace(/^\d+\s*·\s*/, "");
-        card.innerHTML = `
-          <img src="${s.url}" alt="${cleanTitle}" loading="lazy" />
-          <div class="sample-card-overlay">
-            <span class="sample-card-tag">${s.tag}</span>
-            <span class="sample-card-title">${cleanTitle}</span>
-          </div>
-        `;
-        card.addEventListener("click", () => runSampleAnalysis(s.id));
-        samplesRow.appendChild(card);
+        targets.forEach((container) => {
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "sample-card pressable";
+          card.dataset.sampleId = s.id;
+          card.innerHTML = `
+            <span class="sample-num-pill">#${numStr}</span>
+            <img src="${s.url}" alt="${cleanTitle}" loading="lazy" />
+            <div class="sample-card-overlay">
+              <span class="sample-card-tag">${s.tag}</span>
+              <span class="sample-card-title">${cleanTitle}</span>
+            </div>
+          `;
+          card.addEventListener("click", () => runSampleAnalysis(s.id));
+          container.appendChild(card);
+        });
       });
     } catch (err) {
       console.error("Failed loading samples:", err);
@@ -443,6 +453,9 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
 
     document.getElementById("activeFileName").textContent = report.filename;
+    document.querySelectorAll(".sample-card").forEach((c) => {
+      c.classList.toggle("active-sample", c.dataset.sampleId === report.filename);
+    });
     baseImageLayer.src = report.visual_layers.original;
     applyVisualLayer(activeLayer);
     setSplitPosition(splitPct);
@@ -840,6 +853,15 @@
     loadAccountHistory();
     closeTopLayer(loginDialog);
   });
+
+  const toggleMotionBtn = document.getElementById("toggleGuideMotionBtn");
+  const guideShell = document.getElementById("guideShell");
+  if (toggleMotionBtn && guideShell) {
+    toggleMotionBtn.addEventListener("click", () => {
+      const paused = guideShell.classList.toggle("guide-paused");
+      toggleMotionBtn.textContent = paused ? "Play Motion" : "Pause Motion";
+    });
+  }
 
   refreshEngineStatus();
   loadSamples();
